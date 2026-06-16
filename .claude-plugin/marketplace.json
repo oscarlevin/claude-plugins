@@ -1,0 +1,22 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "oscarlevin-plugins",
+  "description": "Oscar Levin's personal Claude Code plugins",
+  "owner": {
+    "name": "Oscar Levin",
+    "email": "oscarlevin@gmail.com"
+  },
+  "plugins": [
+    {
+      "name": "my-skills",
+      "description": "Oscar's personal Claude Code skills",
+      "author": {
+        "name": "Oscar Levin",
+        "email": "oscarlevin@gmail.com"
+      },
+      "source": "./plugins/my-skills",
+      "category": "development",
+      "homepage": "https://github.com/oscarlevin/claude-plugins"
+    }
+  ]
+}
