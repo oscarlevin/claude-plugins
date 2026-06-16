@@ -11,7 +11,7 @@ Personal Claude Code plugins synced across machines.
 
 2. Register as a Claude Code marketplace — run this once:
    ```bash
-   /plugin marketplace add oscarlevin-plugins github:oscarlevin/claude-plugins
+   /plugin marketplace add oscarlevin/claud-plugins
    ```
    Or manually add to `~/.claude/plugins/known_marketplaces.json` (see below).
 
