@@ -10,8 +10,8 @@ Personal Claude Code plugins synced across machines.
    ```
 
 2. Register as a Claude Code marketplace — run this once:
-   ```bash
-   /plugin marketplace add oscarlevin/claud-plugins
+   ```
+   /plugin marketplace add oscarlevin/claude-plugins
    ```
    Or manually add to `~/.claude/plugins/known_marketplaces.json` (see below).
 
@@ -20,11 +20,22 @@ Personal Claude Code plugins synced across machines.
    /plugin install my-skills@oscarlevin-plugins
    ```
 
+## Setup in GitHub Codespaces
+
+This repo is public, so a codespace can install it without extra credentials. With Claude Code installed, run:
+
+```bash
+claude plugin marketplace add oscarlevin/claude-plugins
+claude plugin install my-skills@oscarlevin-plugins
+```
+
+To do this in every new codespace, put those lines in the `install.sh` of a [dotfiles repo](https://docs.github.com/en/codespaces/setting-your-user-preferences/personalizing-github-codespaces-for-your-account#dotfiles) and turn on dotfiles in your Codespaces settings.
+
 ## Adding a new skill
 
 1. Create a directory under `plugins/my-skills/skills/your-skill-name/`
 2. Add a `SKILL.md` with the frontmatter (`name`, `description`) and skill content
-3. Commit and push
+3. Raise `version` in `plugins/my-skills/.claude-plugin/plugin.json`, then commit and push
 4. Run `/plugin update` on each machine
 
 ## Structure

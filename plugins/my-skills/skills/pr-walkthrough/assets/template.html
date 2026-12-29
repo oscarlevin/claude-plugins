@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>{{TITLE}}</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #fff; --panel: #f6f7f9; --text: #1d2229; --dim: #5b6573; --line: #d9dee5;
+  --link: #0b5cad; --note: #eef4fb;
+  --add: #e5f6ea; --add-word: #a5e3b7; --del: #fdebea; --del-word: #f7bdb8;
+  --plus: #17713a; --minus: #b3261e;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #14171c; --panel: #1c2027; --text: #e3e7ec; --dim: #9aa5b3; --line: #323944;
+    --link: #7db7f5; --note: #1c2836;
+    --add: #15301f; --add-word: #23663a; --del: #3a1c1d; --del-word: #7d3130;
+    --plus: #66cf8b; --minus: #f58d84;
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 1rem; }
+body { margin: 0; display: grid; grid-template-columns: 17rem minmax(0, 1fr); background: var(--bg);
+  color: var(--text); font: 16px/1.55 system-ui, sans-serif; }
+a { color: var(--link); }
+code, .diff, .path { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+code { font-size: .88em; }
+nav { position: sticky; top: 0; height: 100vh; overflow-y: auto; padding: 1.25rem 1rem;
+  background: var(--panel); border-right: 1px solid var(--line); font-size: .875rem; }
+nav h2 { margin: 1.1rem 0 .3rem; font-size: .875rem; }
+nav h2 a { color: inherit; text-decoration: none; }
+nav ul { list-style: none; margin: 0; padding: 0; }
+nav li { display: flex; gap: .5rem; align-items: baseline; padding: .15rem 0; }
+nav li a { overflow-wrap: anywhere; text-decoration: none; }
+nav li:has(:checked) a { color: var(--dim); text-decoration: line-through; }
+nav button { font: inherit; padding: .3rem .6rem; margin: .5rem .25rem 0 0; border: 1px solid var(--line);
+  border-radius: 5px; background: var(--bg); color: inherit; cursor: pointer; }
+main { padding: 2rem clamp(1rem, 3vw, 3rem) 6rem; max-width: 80rem; }
+h1 { margin: 0; font-size: 1.7rem; line-height: 1.25; }
+.byline, .fine, .where { color: var(--dim); font-size: .875rem; }
+.byline { margin: .4rem 0 0; }
+.summary { max-width: 46rem; margin-top: 1.25rem; font-size: 1.08rem; }
+section { margin-top: 2.75rem; }
+section > h2 { margin: 0 0 .5rem; font-size: 1.3rem; }
+small { color: var(--dim); font-weight: 400; font-size: .875rem; }
+.intro { max-width: 46rem; }
+.plus { color: var(--plus); } .minus { color: var(--minus); }
+.file { margin: 1rem 0; border: 1px solid var(--line); border-radius: 8px; }
+.file > summary { padding: .6rem .9rem; background: var(--panel); border-radius: 8px; cursor: pointer; font-size: .875rem; }
+.file[open] > summary { border-bottom: 1px solid var(--line); border-radius: 8px 8px 0 0; }
+.path { font-weight: 600; overflow-wrap: anywhere; margin-right: .5rem; }
+.tag { border: 1px solid var(--line); border-radius: 4px; padding: 0 .35rem; margin-right: .5rem; }
+.body { padding: .9rem; }
+.body p { margin: 0 0 .5rem; }
+.note { display: grid; grid-template-columns: 3rem minmax(0, 46rem); gap: .1rem .75rem; margin: 0 0 1rem; }
+.note dt { font-weight: 600; } .note dd { margin: 0; }
+.hunk { margin-top: 1rem; }
+.hunk-note { background: var(--note); padding: .6rem .8rem .1rem; border-radius: 6px 6px 0 0; }
+.scroll { overflow-x: auto; border: 1px solid var(--line); }
+.diff { border-collapse: collapse; min-width: 100%; font-size: .8rem; line-height: 1.5; tab-size: 4; }
+.diff td { padding: 0 .5rem; vertical-align: top; }
+.n { color: var(--dim); text-align: right; user-select: none; width: 1%; }
+.s { user-select: none; width: 1%; }
+.c { white-space: pre; }
+.wrap .c { white-space: pre-wrap; overflow-wrap: anywhere; }
+.add { background: var(--add); } .add mark { background: var(--add-word); }
+.del { background: var(--del); } .del mark { background: var(--del-word); }
+mark { color: inherit; border-radius: 2px; }
+.meta { color: var(--dim); font-style: italic; }
+@media (max-width: 800px) {
+  body { display: block; }
+  nav { position: static; height: auto; max-height: 45vh; border-right: 0; border-bottom: 1px solid var(--line); }
+}
+@media print { nav { display: none; } body { display: block; } .c { white-space: pre-wrap; } }
+</style>
+</head>
+<body data-store="{{STORE}}">
+<nav aria-label="Changed files">
+  <strong id="progress"></strong><br>
+  <button id="wrap" type="button" aria-pressed="false">Wrap lines</button><button id="fold" type="button">Collapse all</button>
+  {{NAV}}
+</nav>
+<main>
+  <h1>{{HEADING}}</h1>
+  <p class="byline">{{BYLINE}}. {{TOTALS}}</p>
+  <div class="summary">{{SUMMARY}}</div>
+  {{MAIN}}
+  <p class="fine">Explanations written by Claude on {{DATE}}. The diffs are copied directly from git.</p>
+</main>
+<script>
+(function () {
+  var key = "pr-walkthrough:" + document.body.dataset.store;
+  var boxes = Array.from(document.querySelectorAll("nav input"));
+  var files = Array.from(document.querySelectorAll("details.file"));
+  var done = [];
+  // Storage can be blocked for local files; the page still works without it.
+  try { done = JSON.parse(localStorage.getItem(key)) || []; } catch (e) {}
+  function progress() {
+    var n = boxes.filter(function (b) { return b.checked; }).length;
+    document.getElementById("progress").textContent = n + " of " + boxes.length + " files reviewed";
+  }
+  boxes.forEach(function (box) {
+    var file = document.getElementById(box.dataset.file);
+    box.checked = done.includes(box.dataset.file);
+    if (box.checked) file.open = false;
+    box.addEventListener("change", function () {
+      file.open = !box.checked;
+      progress();
+      var ids = boxes.filter(function (b) { return b.checked; }).map(function (b) { return b.dataset.file; });
+      try { localStorage.setItem(key, JSON.stringify(ids)); } catch (e) {}
+    });
+  });
+  progress();
+  function reveal() {
+    var target = document.getElementById(location.hash.slice(1));
+    if (target && target.matches("details")) { target.open = true; target.scrollIntoView(); }
+  }
+  document.querySelector("nav").addEventListener("click", function (e) {
+    if (e.target.matches("li a")) setTimeout(reveal);
+  });
+  reveal();
+  document.getElementById("wrap").addEventListener("click", function () {
+    this.setAttribute("aria-pressed", document.body.classList.toggle("wrap"));
+  });
+  document.getElementById("fold").addEventListener("click", function () {
+    var open = !files.some(function (f) { return f.open; });
+    files.forEach(function (f) { f.open = open; });
+    this.textContent = open ? "Collapse all" : "Expand all";
+  });
+})();
+</script>
+</body>
+</html>
